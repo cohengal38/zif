@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>איפה אוכלים?</title>
+    <style>
+        /* אותם עיצובים בסיסיים לשמירה על אחידות */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; padding: 0; background-color: #f9f9f9; color: #333; text-align: center; }
+        nav { background-color: #333; padding: 1rem; display: flex; justify-content: center; gap: 20px; }
+        nav a { color: white; text-decoration: none; font-size: 1.1rem; padding: 10px 20px; border-radius: 5px; transition: background-color 0.3s; }
+        nav a:hover { background-color: #555; }
+        nav a.active { background-color: #007bff; font-weight: bold; }
+
+        .container { max-width: 600px; margin: 50px auto; padding: 30px; background: white; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.05); }
+
+        h1 { margin-bottom: 30px; color: #2c3e50; }
+
+        .choice-btn {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            margin: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .choice-btn:hover { background-color: #0056b3; transform: scale(1.05); }
+        .choice-btn.secondary { background-color: #6c757d; } /* כפתור אפור */
+
+        /* אזורים מוסתרים שיופיעו לפי הבחירה */
+        #her-choice-section, #my-choice-section, #result-actions {
+            display: none; /* מוסתר כברירת מחדל */
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px dashed #eee;
+            animation: fadeIn 0.5s;
+        }
+
+        input[type="text"] {
+            padding: 10px;
+            font-size: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 70%;
+            margin-bottom: 15px;
+        }
+
+        .result-box {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #28a745;
+            margin: 20px 0;
+            min-height: 50px;
+        }
+
+        .send-email-btn {
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <a href="index.html">בית</a>
+        <a href="food.html" class="active">בוא נאכל</a>
+        <a href="angry.html">אני כועסת עליך!</a>
+    </nav>
+
+    <div class="container">
+        <h1>מי מחליט היום? 🍴</h1>
+
+        <button onclick="showHerChoice()" class="choice-btn">אני מחליטה</button>
+        <button onclick="showMyChoice()" class="choice-btn secondary">אתה תחליט</button>
+
+        <div id="her-choice-section">
+            <h3>מה בא לך לאכול?</h3>
+            <input type="text" id="herInput" placeholder="למשל: סושי, איטלקי...">
+            <br>
+            <button onclick="processHerChoice()" class="choice-btn" style="font-size: 1rem;">סיימתי, בוא נאכל לפני שאני אוכלת לך ת'ראש</button>
+        </div>
+
+        <div id="my-choice-section">
+            <h3>אני אבחר:</h3>
+            <p>יאללה בלאגן</p>
+            <button onclick="randomizeRestaurant()" class="choice-btn" style="background-color: #e67e22;">🎲 יאללה בלאגן</button>
+            <div id="random-result" class="result-box"></div>
+        </div>
+
+        <div id="result-actions">
+            <p id="summary-text"></p>
+            <a id="mail-link" href="#" class="send-email-btn">💌 שלח לגל הזמנה לאוכל</a>
+        </div>
+
+    </div>
+
+    <script>
+        // רשימת המסעדות שלך
+        const myRestaurants = [
+            "קמפאיי",
+            "הודו הקטנה",
+            "חומוס",
+            "ג'פאנקו",
+            "המבורגר ביומנגס"
+        ];
+        const myEmail = "cohengal38@gmail.com";
+
+        function showHerChoice() {
+            document.getElementById('her-choice-section').style.display = 'block';
+            document.getElementById('my-choice-section').style.display = 'none';
+            document.getElementById('result-actions').style.display = 'none';
+        }
+
+        function showMyChoice() {
+            document.getElementById('her-choice-section').style.display = 'none';
+            document.getElementById('my-choice-section').style.display = 'block';
+            document.getElementById('result-actions').style.display = 'none';
+            document.getElementById('random-result').innerText = ""; // איפוס
+        }
+
+        // פונקציה כש"היא בוחרת"
+        function processHerChoice() {
+            const val = document.getElementById('herInput').value;
+            if(!val) { alert("תרשמי משהו קודם :)"); return; }
+
+            prepareEmail(val, "אני בחרתי");
+        }
+
+        // פונקציה להגרלת מסעדה
+        function randomizeRestaurant() {
+            // אפקט קטן של "חשיבה"
+            const resultDiv = document.getElementById('random-result');
+            resultDiv.innerText = "משקיע כרגיל 100% מחשבה ומשאבים בהחלטה מה נאכל...";
+
+            setTimeout(() => {
+                const randomItem = myRestaurants[Math.floor(Math.random() * myRestaurants.length)];
+                resultDiv.innerText = randomItem;
+                prepareEmail(randomItem, "המחשב הגריל");
+            }, 600);
+        }
+
+        // הכנת כפתור המייל
+        function prepareEmail(restaurantName, source) {
+            const subject = encodeURIComponent("קבענו דייט לאוכל! 🍔");
+            const body = encodeURIComponent(`היי גל,\n\nהחלטנו שהולכים לאכול ב: ${restaurantName}.\n(זה נקבע כי ${source}).\n\nיאללה ביי!`);
+
+            // שינינו לקישור ישיר של GMAIL
+            // זה יפתח חלון חדש של ג'ימייל עם הכל מוכן
+            const gmailLink = `https://mail.google.com/mail/?view=cm&fs=1&to=${myEmail}&su=${subject}&body=${body}`;
+
+            const btn = document.getElementById('mail-link');
+            btn.href = gmailLink;
+            btn.target = "_blank"; // פותח בלשונית חדשה
+
+            document.getElementById('summary-text').innerText = `הבחירה: ${restaurantName}`;
+            document.getElementById('result-actions').style.display = 'block';
+        }
+    </script>
+        }
+    </script>
+
+</body>
+</html>
